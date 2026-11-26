@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { supabase } from './supabaseClient';
+import Match3Game from './Match3Game';
 import { ArrowLeft, ArrowUp, ArrowDown, ArrowRight, Gamepad2, Trophy, Zap, Play, RotateCcw, Sparkles, Award, UserRound, Medal } from 'lucide-react';
 
-type GameId = 'snake' | 'dash' | 'space';
+type GameId = 'snake' | 'dash' | 'space' | 'match';
 type Point = { x: number; y: number };
 const SIZE = 16;
 const START: Point[] = [{ x: 7, y: 8 }, { x: 6, y: 8 }, { x: 5, y: 8 }];
@@ -137,12 +138,12 @@ export default function App() {
   const [authMessage, setAuthMessage] = useState('');
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('arcadehub-player') || 'Jugador 1');
   const [played, setPlayed] = useState<Record<GameId, number>>(() => {
-    try { return JSON.parse(localStorage.getItem('arcadehub-played') || '{"snake":0,"dash":0,"space":0}'); }
-    catch { return { snake: 0, dash: 0, space: 0 }; }
+    try { return JSON.parse(localStorage.getItem('arcadehub-played') || '{"snake":0,"dash":0,"space":0,"match":0}'); }
+    catch { return { snake: 0, dash: 0, space: 0, match: 0 }; }
   });
   const [best, setBest] = useState<Record<GameId, number>>(() => {
-    try { return JSON.parse(localStorage.getItem('arcadehub-best') || '{"snake":0,"dash":0,"space":0}'); }
-    catch { return { snake: 0, dash: 0, space: 0 }; }
+    try { return JSON.parse(localStorage.getItem('arcadehub-best') || '{"snake":0,"dash":0,"space":0,"match":0}'); }
+    catch { return { snake: 0, dash: 0, space: 0, match: 0 }; }
   });
   useEffect(() => {
     if (!supabase) return;
@@ -238,11 +239,13 @@ export default function App() {
     { title: 'Rey de los píxeles', detail: 'Consigue 50 puntos en Snake X', unlocked: best.snake >= 50, icon: '🐍' },
     { title: 'Reflejos turbo', detail: 'Consigue 10 puntos en Pixel Dash', unlocked: best.dash >= 10, icon: '⚡' },
     { title: 'Explorador espacial', detail: 'Consigue 100 puntos en Space Tap', unlocked: best.space >= 100, icon: '🌌' },
-    { title: 'Coleccionista', detail: 'Prueba los tres minijuegos', unlocked: Object.values(played).every((value) => value > 0), icon: '🏆' }
+    { title: 'Dulce victoria', detail: 'Consigue 500 puntos en Candy Match', unlocked: best.match >= 500, icon: '🍬' },
+    { title: 'Coleccionista', detail: 'Prueba los cuatro minijuegos', unlocked: Object.values(played).every((value) => value > 0), icon: '🏆' }
   ];
 
   if (game === 'snake') return <main className="app-shell"><SnakeGame onBack={() => setGame(null)} onScore={(s) => saveScore('snake', s)} /></main>;
   if (game === 'dash') return <main className="app-shell"><DashGame onBack={() => setGame(null)} onScore={(s) => saveScore('dash', s)} /></main>;
+  if (game === 'match') return <main className="app-shell"><Match3Game onBack={() => setGame(null)} onScore={(s) => saveScore('match', s)} /></main>;
   if (game === 'space') return <main className="app-shell"><SpaceGame onBack={() => setGame(null)} onScore={(s) => saveScore('space', s)} /></main>;
 
   return <main className="app-shell">
@@ -251,11 +254,12 @@ export default function App() {
       <div className="hero-copy"><div className="eyebrow"><Sparkles size={14} /> TU NUEVA SALA DE JUEGOS</div><h1>Un mundo de juegos.<br /><span className="gradient-text">Una sola pantalla.</span></h1><p>Entra, elige tu minijuego y rompe tu propio récord. La diversión empieza aquí.</p><button className="primary-btn hero-btn" onClick={() => document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' })}><Play size={17} fill="currentColor" /> Explorar juegos</button></div>
       <div className="hero-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="console"><div className="console-screen"><span>ARCADE</span><strong>HUB<span>_</span></strong><small>INSERT COIN TO PLAY</small></div><div className="console-controls"><i /><b /><b /><b /><b /></div></div><div className="floating-chip chip-one">✦ +10</div><div className="floating-chip chip-two">PLAYER 1</div></div>
     </section>
-    <section id="games" className="games-section"><div className="section-head"><div><p className="eyebrow">ESCOGE TU RETO</p><h2>Catálogo <span className="gradient-text">arcade</span></h2></div><span className="game-count">03 JUEGOS DISPONIBLES</span></div>
+    <section id="games" className="games-section"><div className="section-head"><div><p className="eyebrow">ESCOGE TU RETO</p><h2>Catálogo <span className="gradient-text">arcade</span></h2></div><span className="game-count">04 JUEGOS DISPONIBLES</span></div>
       <div className="game-cards">
         <button className="game-card snake-card" onClick={() => launchGame('snake')}><div className="card-art snake-art"><span className="pixel-snake">▰ ▰ ▰<br />　　●</span><span className="art-label">01 / CLÁSICO</span></div><div className="card-info"><div><h3>Snake X</h3><p>El clásico que nunca falla.</p></div><span className="card-arrow">↗</span></div><div className="card-footer"><span><Zap size={13} /> INDIVIDUAL</span><span>RÉCORD: {best.snake}</span></div></button>
         <button className="game-card dash-card" onClick={() => launchGame('dash')}><div className="card-art dash-art"><span className="dash-symbol">▦</span><span className="art-label">02 / REFLEJOS</span></div><div className="card-info"><div><h3>Pixel Dash</h3><p>Tu velocidad manda.</p></div><span className="card-arrow">↗</span></div><div className="card-footer"><span><Zap size={13} /> INDIVIDUAL</span><span>RÉCORD: {best.dash}</span></div></button>
         <button className="game-card space-card" onClick={() => launchGame('space')}><div className="card-art space-art"><span className="planet">✦</span><span className="art-label">03 / ARCADE</span></div><div className="card-info"><div><h3>Space Tap</h3><p>La galaxia necesita tu ayuda.</p></div><span className="card-arrow">↗</span></div><div className="card-footer"><span><Zap size={13} /> INDIVIDUAL</span><span>RÉCORD: {best.space}</span></div></button>
+        <button className="game-card space-card" onClick={() => launchGame('match')}><div className="card-art space-art"><span className="planet">🍬</span><span className="art-label">04 / PUZZLE</span></div><div className="card-info"><div><h3>Candy Match</h3><p>Combina fichas y haz combos.</p></div><span className="card-arrow">↗</span></div><div className="card-footer"><span><Zap size={13} /> INDIVIDUAL</span><span>RÉCORD: {best.match}</span></div></button>
       </div>
     </section>
     <section className="account-section">

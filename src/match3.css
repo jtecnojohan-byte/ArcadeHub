@@ -1,0 +1,6 @@
+.m3-moves{margin:4px 0 10px;color:#c5c1e8;font-size:13px}
+.m3-board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:100%;max-width:440px;margin:0 auto 14px;padding:8px;border:1px solid #ffffff17;border-radius:16px;background:#111626}
+.m3-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,6vw,28px);line-height:1;padding:0;border:1px solid #ffffff10;border-radius:10px;background:#17182c;cursor:pointer;transition:transform .15s,background .15s,opacity .25s}
+.m3-cell:active{transform:scale(.92)}
+.m3-cell.sel{background:#2d2a63;border-color:#8b7cff;transform:scale(1.08);box-shadow:0 0 12px #8b7cff88}
+.m3-cell.pop{transform:scale(.2);opacity:0}
